@@ -44,6 +44,11 @@ jobs:
           NEXT_PUBLIC_API_BASE_URL: /api/builder
           MATRIX_BUILDER_SPACE_URL: http://127.0.0.1:8000
         run: |
+          # Mirror the Docker build's standalone web directory. Building under
+          # the workspace root nests the server at apps/web/server.js.
+          mkdir -p "$RUNNER_TEMP/web"
+          cp -R . "$RUNNER_TEMP/web/"
+          cd "$RUNNER_TEMP/web"
           npm install --no-audit --no-fund
           npm run build
           test -f .next/standalone/server.js
