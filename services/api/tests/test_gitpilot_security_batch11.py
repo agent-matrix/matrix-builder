@@ -8,6 +8,8 @@ secret-leak guard.
 from __future__ import annotations
 
 import dataclasses
+import secrets
+from urllib.parse import parse_qs, urlsplit
 
 from fastapi.testclient import TestClient
 
@@ -71,8 +73,9 @@ def test_signed_token_expired_and_tampered_rejected():
     assert signer.verify_download_token("bundle_demo", past, token) is False  # expired
 
     fresh = signer.sign_download_url("bundle_demo", ttl_seconds=600)
-    expires = int(fresh.url.split("expires=")[1].split("&")[0])
-    good = fresh.url.split("token=")[1]
+    query = parse_qs(urlsplit(fresh.url).query)
+    expires = int(query["expires"][0])
+    good = query["token"][0]
     assert signer.verify_download_token("bundle_demo", expires, good) is True
     tampered = ("x" if good[0] != "x" else "y") + good[1:]
     assert signer.verify_download_token("bundle_demo", expires, tampered) is False
@@ -137,7 +140,7 @@ def test_completed_passing_run_is_not_committable_without_validation():
 
 
 def test_secret_never_leaks_through_run_or_repair(monkeypatch):
-    secret = "supersecret-a2a-value"
+    secret = secrets.token_hex(16)
     with_secret = dataclasses.replace(get_settings(), gitpilot_a2a_secret=secret)
     monkeypatch.setattr(svc, "get_settings", lambda: with_secret)
     service = GitPilotRunService()
