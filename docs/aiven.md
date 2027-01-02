@@ -10,7 +10,8 @@ Matrix Builder persists to **Aiven PostgreSQL**. The app connects as a least-pri
 export MIGRATION_DATABASE_URL="postgresql+psycopg://avnadmin:<PW>@pg-3113274d-matrix-builder.a.aivencloud.com:23188/defaultdb?sslmode=require"
 # App role — what the API/CLI connect as at runtime:
 export DATABASE_URL="postgresql+psycopg://matrix_app:<APP_PW>@pg-3113274d-matrix-builder.a.aivencloud.com:23188/defaultdb?sslmode=require"
-export MB_JWT_SECRET="<a long random secret>"
+MB_JWT_SECRET=$(openssl rand -hex 32)  # Generate once and save in the secret store.
+export MB_JWT_SECRET
 ```
 
 ## 2. Create the schema (tables, RLS, helper function)

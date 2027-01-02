@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Build reproducible offline support artifacts from reviewed designs and retain separate archive evidence.
+
 ## 0.4.0-batch.4
 
 - Added FastAPI orchestration endpoints for ideas, blueprint candidates, selected blueprint generation, Matrix Bundle generation, bundle prompts, standards status, and bundle validation.
