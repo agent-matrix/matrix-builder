@@ -75,9 +75,8 @@ def test_no_secrets_leak_to_client():
     client = _client()
     resp = client.post("/api/v1/bundles/bundle_demo/gitpilot/runs", json={"task_id": "T"})
     raw = resp.text.lower()
-    assert "token=" not in raw  # signed download token never surfaced
-    assert "x-a2a-secret" not in raw
-    assert "a2a" not in raw
+    for marker in ("token=", "x-a2a-secret", "a2a"):
+        assert marker not in raw
 
 
 def test_payload_signs_url_and_forces_forbidden_control_files():
